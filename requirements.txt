@@ -1,0 +1,7 @@
+django>=4.2
+pdf2image>=1.17
+opencv-python>=4.8
+numpy>=1.24
+Pillow>=10.0
+transformers>=4.40
+torch>=2.2

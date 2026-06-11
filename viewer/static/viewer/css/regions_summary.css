@@ -1,0 +1,22 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; color: #1a1a2e; }
+header { background: linear-gradient(135deg,#1a1a2e,#0f3460); color:white; padding:16px 40px; display:flex; align-items:center; gap:12px; }
+header a { color:#90caf9; text-decoration:none; font-size:13px; }
+header h1 { font-size:18px; font-weight:700; flex:1; }
+.container { max-width:900px; margin:0 auto; padding:40px 20px; }
+.card { background:white; border-radius:12px; padding:24px; box-shadow:0 2px 10px rgba(0,0,0,0.08); margin-bottom:20px; }
+.card h2 { font-size:16px; color:#0f3460; margin-bottom:16px; }
+table { width:100%; border-collapse:collapse; }
+th { background:#e8f0fe; color:#0f3460; padding:10px 14px; text-align:left; font-size:13px; font-weight:600; }
+td { padding:10px 14px; font-size:13px; border-bottom:1px solid #f0f0f0; }
+tr:last-child td { border-bottom:none; }
+.badge { padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+.badge-roll { background:#e3f2fd; color:#1565c0; }
+.badge-name { background:#f3e5f5; color:#7b1fa2; }
+.badge-answer { background:#e8f5e9; color:#2e7d32; }
+.badge-custom { background:#fafafa; color:#546e7a; }
+.code { font-family:monospace; font-size:12px; background:#f5f5f5; padding:2px 6px; border-radius:4px; }
+.btn-back { display:inline-flex; align-items:center; gap:8px; background:#0f3460; color:white; padding:10px 20px; border-radius:8px; text-decoration:none; font-weight:600; font-size:13px; }
+.usage-box { background:#e8f5e9; border:1px solid #a5d6a7; border-radius:8px; padding:16px; margin-bottom:20px; }
+.usage-box h3 { font-size:14px; color:#2e7d32; margin-bottom:8px; }
+.usage-box pre { font-size:12px; color:#1b5e20; white-space:pre-wrap; }

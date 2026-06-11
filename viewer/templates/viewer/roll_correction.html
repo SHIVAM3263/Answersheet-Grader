@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fix Roll Numbers — Job #{{ job.id }}</title>
+<link rel="stylesheet" href="{% static 'viewer/css/roll_correction.css' %}">
+</head>
+<body>
+
+<header>
+  <a href="/">← Home</a>
+  <div class="title">✏️ Fix Roll Numbers &nbsp;·&nbsp; Job #{{ job.id }}</div>
+  <a href="/process/{{ job.answer_sheet.id }}/" class="badge">← Back to Process</a>
+</header>
+
+<div class="top-bar">
+  <span class="progress-text" id="progressText">0 / {{ results_json|length }} saved</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <button class="btn-done" id="proceedBtn">✓ Done — Proceed to Step 3 →</button>
+</div>
+
+<div class="container">
+  <div class="instruction-bar">
+    💡 Look at the cropped image, type the correct roll number, and press <strong>Enter</strong> or click <strong>Save</strong>. Tab moves to the next card.
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const JOB_ID   = {{ job.id }};
+  const SHEET_ID = {{ job.answer_sheet.id }};
+  const CSRF     = '{{ csrf_token }}';
+  const RESULTS  = {{ results_json|safe }};
+</script>
+<script src="{% static 'viewer/js/roll_correction.js' %}"></script>
+</body>
+</html>

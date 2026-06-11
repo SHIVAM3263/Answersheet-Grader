@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Answersheet Grader - CS348</title>
+<link rel="stylesheet" href="{% static 'viewer/css/index.css' %}">
+</head>
+<body>
+<header>
+  <div class="logo">📄</div>
+  <div>
+    <h1>Answersheet Grader</h1>
+    <p>Upload, annotate boundaries, and extract data from answer sheets</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="upload-card">
+    <h2>📤 Upload Answer Sheet PDF</h2>
+    <form method="POST" action="/upload/" enctype="multipart/form-data" id="uploadForm">
+      {% csrf_token %}
+      <div class="upload-zone" id="uploadZone">
+        <div class="icon">📑</div>
+        <p>Drag & drop a PDF here, or click to browse</p>
+        <p style="font-size:12px; margin-top:6px; color:#90a4ae;">Supports scanned answer sheet PDFs</p>
+        <input type="file" name="pdf_file" id="pdfInput" accept=".pdf" required>
+        <div class="selected-file" id="selectedFile"></div>
+      </div>
+      <div class="progress-bar" id="progressBar"><div class="fill"></div></div>
+      <button type="submit" class="btn-upload" id="uploadBtn" disabled>Upload &amp; Open Viewer</button>
+    </form>
+  </div>
+
+  {% if sheets %}
+  <div class="sheets-section">
+    <h2>📚 Recent Answer Sheets</h2>
+    {% for sheet in sheets %}
+    <div class="sheet-card">
+      <div class="sheet-info">
+        <div class="sheet-icon">📄</div>
+        <div>
+          <div class="sheet-name">{{ sheet.original_filename }}</div>
+          <div class="sheet-date">Uploaded {{ sheet.uploaded_at|date:"M d, Y H:i" }} &nbsp;·&nbsp; {{ sheet.regions.count }} region(s) defined</div>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <a href="/regions/{{ sheet.id }}/" class="btn-regions">Regions</a>
+        <a href="/process/{{ sheet.id }}/" class="btn-regions" style="background:#e8f5e9; color:#2e7d32;">⚙️ Process</a>
+        <a href="/viewer/{{ sheet.id }}/" class="btn-view">Open Viewer</a>
+        <button class="btn-delete" onclick="deleteSheet({{ sheet.id }}, this)">🗑</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">🗂️</div>
+    <p>No answer sheets uploaded yet. Upload one to get started.</p>
+  </div>
+  {% endif %}
+</div>
+
+<script src="{% static 'viewer/js/index.js' %}"></script>
+</body>
+</html>

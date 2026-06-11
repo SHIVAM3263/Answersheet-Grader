@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Viewer — {{ sheet.original_filename }}</title>
+<link rel="stylesheet" href="{% static 'viewer/css/pdf_viewer.css' %}">
+</head>
+<body>
+<header>
+  <a href="/">← Home</a>
+  <div class="title">📄 {{ sheet.original_filename }}</div>
+  <a href="/regions/{{ sheet.id }}/" class="badge">View All Regions</a>
+  <a href="/process/{{ sheet.id }}/" class="badge" style="background:#2e7d32;">⚙️ Process</a>
+</header>
+
+<div class="main-layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <div class="sidebar-section">
+      <h3>Mode</h3>
+      <div class="mode-buttons">
+        <div class="mode-btn active" id="modeSelect" onclick="setMode('select')">✏️ Select</div>
+        <div class="mode-btn" id="modePan" onclick="setMode('pan')">🖐 Pan</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Page Navigation</h3>
+      <div class="page-nav">
+        <button id="prevPage" onclick="changePage(-1)" disabled>‹</button>
+        <span id="pageIndicator">Page 1 / {{ page_count }}</span>
+        <button id="nextPage" onclick="changePage(1)" {% if page_count <= 1 %}disabled{% endif %}>›</button>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Define Region</h3>
+      <div class="hint-box">
+        <div class="step"><div class="num">1</div>Click top-left corner of region</div>
+        <div class="step"><div class="num">2</div>Click bottom-right corner</div>
+        <div class="step"><div class="num">3</div>Label it and save</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="coords-display" id="coordsDisplay">
+        <div class="coord-row"><span>x:</span><span id="cX">—</span></div>
+        <div class="coord-row"><span>y:</span><span id="cY">—</span></div>
+        <div class="coord-row"><span>w:</span><span id="cW">—</span></div>
+        <div class="coord-row"><span>h:</span><span id="cH">—</span></div>
+      </div>
+      <div class="form-group">
+        <label>Label</label>
+        <input type="text" id="regionLabel" placeholder="e.g. Roll Number, Answer 1" />
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="regionTypeBase" onchange="onTypeChange()">
+          <option value="roll_no">Roll Number</option>
+          <option value="name">Student Name</option>
+          <option value="answer">Answer</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div class="form-group" id="answerInputs" style="display:none;">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <label style="margin:0;">Q #</label>
+          <input type="number" id="questionNum" min="1" value="1" style="width:55px;" />
+          <label style="margin:0;">Sub # <small style="opacity:.6;">(optional)</small></label>
+          <input type="number" id="subQuestionNum" min="1" placeholder="—" style="width:55px;" />
+        </div>
+      </div>
+      <button class="btn-save" id="saveBtn" disabled onclick="saveRegion()">💾 Save Region</button>
+      <button class="btn-clear" onclick="clearSelection()">✕ Clear Selection</button>
+    </div>
+
+    <div class="sidebar-section" style="flex:1; overflow:hidden; display:flex; flex-direction:column;">
+      <h3>Saved Regions (<span id="regionCount">{{ sheet.regions.count }}</span>)</h3>
+      <div class="regions-list" id="regionsList">
+        {% if sheet.regions.all %}
+          {% for r in sheet.regions.all %}
+          <div class="region-item" id="ri-{{ r.id }}" data-id="{{ r.id }}" data-x="{{ r.x }}" data-y="{{ r.y }}" data-w="{{ r.w }}" data-h="{{ r.h }}" data-page="{{ r.page_number }}">
+            <div class="region-label">{{ r.label }}</div>
+            <div class="region-type">{{ r.get_region_display_name }} · Page {{ r.page_number }}</div>
+            <div class="region-coords">x={{ r.x }} y={{ r.y }} w={{ r.w }} h={{ r.h }}</div>
+            <div class="region-actions">
+              <button class="btn-highlight-region" onclick="highlightRegion({{ r.id }})">👁 Show</button>
+              <button class="btn-delete-region" onclick="deleteRegion({{ r.id }})">🗑 Delete</button>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="no-regions" id="noRegions">No regions defined yet. Click on the PDF to start.</div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- VIEWER -->
+  <div class="viewer-area">
+    <div class="viewer-toolbar">
+      <div class="zoom-controls">
+        <button onclick="zoom(-0.1)">−</button>
+        <span class="zoom-level" id="zoomLevel">100%</span>
+        <button onclick="zoom(0.1)">+</button>
+        <button onclick="resetZoom()" title="Fit to window">⊡</button>
+      </div>
+      <div class="status-indicator idle" id="statusIndicator">Idle</div>
+    </div>
+    <div class="canvas-container" id="canvasContainer" style="position:relative;">
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <span style="font-size:13px; color:#90a4ae;">Loading page...</span>
+      </div>
+      <canvas id="mainCanvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Inject Django template variables as JS globals for the external script -->
+<script>
+  const SHEET_ID = {{ sheet.id }};
+  const PAGE_COUNT = {{ page_count }};
+  const CSRF_TOKEN = '{{ csrf_token }}';
+</script>
+<script src="{% static 'viewer/js/pdf_viewer.js' %}"></script>
+</body>
+</html>

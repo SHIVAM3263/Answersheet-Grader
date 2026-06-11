@@ -1,0 +1,155 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Process — {{ sheet.original_filename }}</title>
+<link rel="stylesheet" href="{% static 'viewer/css/process.css' %}">
+</head>
+<body>
+<header>
+  <a href="/">← Home</a>
+  <div class="title">⚙️ Process: {{ sheet.original_filename }}</div>
+  <a href="/viewer/{{ sheet.id }}/" class="badge">← Back to Viewer</a>
+</header>
+
+<div class="container">
+
+  <!-- Pipeline indicator -->
+  <div class="pipeline">
+    <div class="step-item done">
+      <div class="step-circle">✓</div>
+      <div class="step-label">Step 1<br>Mark Regions</div>
+    </div>
+    <div class="step-item active">
+      <div class="step-circle">2</div>
+      <div class="step-label">Step 2<br>Extract Roll Nos</div>
+    </div>
+    <div class="step-item">
+      <div class="step-circle">3</div>
+      <div class="step-label">Step 3<br>Images + CSV</div>
+    </div>
+  </div>
+
+  <!-- ── Step 2: Extract Roll Numbers ── -->
+  <div class="card">
+    <h2>📤 Step 2 — Extract Roll Numbers</h2>
+    <p class="subtitle">Upload all scanned answer-sheet PDFs. The script reads the roll-number region boundary you marked in the viewer and renames each PDF.</p>
+
+    {% if roll_region %}
+    <div class="info-box">
+      <strong>Roll number boundary (from viewer):</strong><br>
+      x={{ roll_region.x }}, y={{ roll_region.y }}, w={{ roll_region.w }}, h={{ roll_region.h }} &nbsp;·&nbsp; Page {{ roll_region.page_number }}
+    </div>
+    {% else %}
+    <div class="info-box warning">
+      ⚠️ No <strong>roll_no</strong> region found for this sheet.
+      <a href="/viewer/{{ sheet.id }}/">Go to the viewer</a> and mark the roll-number box with type "Roll Number" before running this step.
+    </div>
+    {% endif %}
+
+    <div class="drop-zone" id="dropZone">
+      <div class="dz-icon">📂</div>
+      <p>Drag &amp; drop all answer-sheet PDFs here, or click to browse</p>
+      <p><small>Select multiple PDFs at once — one per student</small></p>
+      <input type="file" id="pdfInput" webkitdirectory multiple {% if not roll_region %}disabled{% endif %}>
+    </div>
+    <div class="file-list" id="fileList"></div>
+
+    <div class="action-row">
+      <button class="btn btn-primary" id="extractBtn" disabled {% if not roll_region %}title="Mark a roll_no region first"{% endif %}>
+        🔍 Run ExtractRollNumber
+      </button>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap" id="step2Progress" style="display:none;">
+      <div class="progress-label">Running ExtractRollNumber.py — OCR in progress, please wait…</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </div>
+
+    <!-- Error -->
+    <div class="info-box error-box" id="step2Error" style="display:none;"></div>
+
+    <!-- Results table -->
+    <div id="step2Results" style="display:none; margin-top:18px;">
+      <div class="info-box success" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <span>✅ Roll numbers extracted.</span>
+        <a id="fixRollsLink" href="#" class="btn btn-primary" style="font-size:0.85rem; padding:6px 14px;">✏️ Fix uncertain roll numbers</a>
+      </div>
+      <table class="results-table">
+        <thead>
+          <tr><th>Original filename</th><th>Detected roll no.</th><th>Renamed to</th></tr>
+        </thead>
+        <tbody id="resultsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Step 3: Get Images and CSV ── -->
+  <div class="card" id="step3Card" style="display:none;">
+    <h2>🖼️ Step 3 — Extract Question Images &amp; Generate CSV</h2>
+    <p class="subtitle">Uses the renamed PDFs from Step 2 and the answer regions you marked in the viewer to crop each question, then generates <code>submissions.csv</code>.</p>
+
+    {% if answer_regions %}
+    <div class="info-box">
+      <strong>Answer regions that will be used ({{ answer_regions.count }}):</strong>
+    </div>
+    <div class="region-list">
+      {% for r in answer_regions %}
+      <div class="region-row">
+        <span class="rr-type">{{ r.get_region_display_name }}</span>
+        <span class="rr-label">{{ r.label }}</span>
+        <span class="rr-coords">x={{ r.x }} y={{ r.y }} w={{ r.w }} h={{ r.h }} · pg {{ r.page_number }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="info-box warning">
+      ⚠️ No answer regions defined yet.
+      <a href="/viewer/{{ sheet.id }}/">Go to the viewer</a> and mark the answer boxes (Answer 1, Answer 2 …) before running this step.
+    </div>
+    {% endif %}
+
+    <div class="action-row">
+      <button class="btn btn-success" id="getImagesBtn" {% if not answer_regions %}disabled title="Mark answer regions first"{% endif %}>
+        ✂️ Run GetImagesAndCSV
+      </button>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap" id="step3Progress" style="display:none;">
+      <div class="progress-label">Running GetImagesAndCSV.py — cropping images &amp; building CSV…</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </div>
+
+    <!-- Error -->
+    <div class="info-box error-box" id="step3Error" style="display:none;"></div>
+
+    <!-- Download -->
+    <div class="download-card" id="step3Download" style="display:none; margin-top:18px;">
+      <div class="dl-icon">📦</div>
+      <div>
+        <h3>Output ready!</h3>
+        <p>Contains cropped images for every student × question, plus <code>submissions.csv</code>.</p>
+      </div>
+      <a id="downloadLink" href="#" class="btn btn-success" style="margin-left:auto;">⬇ Download ZIP</a>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const SHEET_ID   = {{ sheet.id }};
+  const CSRF_TOKEN = '{{ csrf_token }}';
+
+  // Existing job state — lets JS restore UI without re-running steps
+  const EXISTING_EXTRACT_JOB = {{ extract_job_json|safe }};
+  const EXISTING_IMAGES_JOB  = {{ images_job_json|safe }};
+</script>
+<script src="{% static 'viewer/js/process.js' %}"></script>
+</body>
+</html>

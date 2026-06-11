@@ -1,0 +1,96 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; }
+
+header {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: white; padding: 20px 40px;
+  display: flex; align-items: center; gap: 16px;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+header .logo { font-size: 28px; }
+header h1 { font-size: 22px; font-weight: 700; }
+header p { font-size: 13px; opacity: 0.7; margin-top: 2px; }
+
+.container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+
+.upload-card {
+  background: white; border-radius: 16px; padding: 40px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  margin-bottom: 40px;
+}
+.upload-card h2 { font-size: 18px; margin-bottom: 20px; color: #0f3460; }
+
+.upload-zone {
+  border: 2px dashed #b0bec5; border-radius: 12px;
+  padding: 40px; text-align: center; cursor: pointer;
+  transition: all 0.3s; position: relative;
+  background: #fafafa;
+}
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: #0f3460; background: #e8f0fe;
+}
+.upload-zone .icon { font-size: 48px; margin-bottom: 12px; }
+.upload-zone p { color: #546e7a; font-size: 15px; }
+.upload-zone input[type=file] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+.selected-file { margin-top: 12px; font-weight: 600; color: #0f3460; font-size: 14px; }
+
+.btn-upload {
+  margin-top: 20px; background: linear-gradient(135deg, #0f3460, #533483);
+  color: white; border: none; padding: 14px 36px;
+  border-radius: 8px; font-size: 15px; font-weight: 600;
+  cursor: pointer; display: block; width: 100%;
+  transition: opacity 0.2s;
+}
+.btn-upload:hover { opacity: 0.9; }
+.btn-upload:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.sheets-section h2 { font-size: 18px; color: #0f3460; margin-bottom: 16px; }
+
+.sheet-card {
+  background: white; border-radius: 12px; padding: 20px 24px;
+  margin-bottom: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  display: flex; align-items: center; justify-content: space-between;
+  transition: box-shadow 0.2s;
+}
+.sheet-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.12); }
+.sheet-info { display: flex; align-items: center; gap: 14px; }
+.sheet-icon { font-size: 28px; }
+.sheet-name { font-weight: 600; font-size: 15px; }
+.sheet-date { font-size: 12px; color: #78909c; margin-top: 3px; }
+.sheet-actions { display: flex; gap: 10px; }
+.btn-view {
+  background: #0f3460; color: white; padding: 8px 20px;
+  border-radius: 8px; text-decoration: none; font-size: 13px;
+  font-weight: 600; transition: background 0.2s;
+}
+.btn-view:hover { background: #1565c0; }
+.btn-regions {
+  background: #e8f0fe; color: #0f3460; padding: 8px 20px;
+  border-radius: 8px; text-decoration: none; font-size: 13px;
+  font-weight: 600;
+}
+
+.empty-state { text-align: center; padding: 60px 20px; color: #90a4ae; }
+.empty-state .icon { font-size: 64px; margin-bottom: 16px; }
+
+.progress-bar {
+  display: none; width: 100%; background: #e0e0e0; border-radius: 4px;
+  margin-top: 16px; height: 6px; overflow: hidden;
+}
+.progress-bar .fill {
+  height: 100%; background: linear-gradient(90deg, #0f3460, #533483);
+  border-radius: 4px; animation: progress 1.5s ease infinite;
+  width: 60%;
+}
+.btn-delete {
+  background: #fce4ec; color: #b71c1c; border: none;
+  padding: 8px 12px; border-radius: 8px; cursor: pointer;
+  font-size: 14px;
+}
+.btn-delete:hover { background: #ef9a9a; }
+@keyframes progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}

@@ -1,0 +1,97 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; }
+
+header {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: white; padding: 18px 40px;
+  display: flex; align-items: center; gap: 16px;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+header a { color: rgba(255,255,255,0.75); text-decoration: none; font-size: 13px; }
+header a:hover { color: white; }
+header .title { font-size: 18px; font-weight: 700; flex: 1; }
+.badge { background: rgba(255,255,255,0.15); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+.top-bar {
+  background: white; border-bottom: 1px solid #e0e0e0;
+  padding: 14px 40px; display: flex; align-items: center; gap: 16px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.progress-text { font-size: 14px; font-weight: 600; color: #0f3460; white-space: nowrap; }
+.progress-track { flex: 1; height: 8px; background: #e8eaf6; border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #0f3460, #533483); border-radius: 4px; transition: width 0.4s ease; }
+.btn-done {
+  background: linear-gradient(135deg, #2e7d32, #388e3c);
+  color: white; border: none; padding: 9px 22px;
+  border-radius: 8px; font-size: 13px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+}
+.btn-done:hover { opacity: 0.88; }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 30px 20px 60px; }
+
+.instruction-bar {
+  background: #e3f2fd; border: 1px solid #90caf9; border-radius: 10px;
+  padding: 12px 18px; margin-bottom: 24px; font-size: 13px; color: #1565c0;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+
+.card {
+  background: white; border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  overflow: hidden; border: 2px solid #e0e0e0;
+  transition: box-shadow 0.2s;
+}
+.card:focus-within { box-shadow: 0 4px 24px rgba(15,52,96,0.18); border-color: #90caf9; }
+.card.saved-flash { border-color: #90caf9; }
+
+.crop-wrap {
+  background: #f5f5f5; height: 110px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; border-bottom: 1px solid #eee;
+}
+.crop-wrap img { max-height: 106px; max-width: 100%; object-fit: contain; image-rendering: pixelated; }
+.crop-loading { color: #90a4ae; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.spinner { width: 20px; height: 20px; border: 2px solid #e0e0e0; border-top-color: #0f3460; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.card-body { padding: 14px 16px; }
+.filename { font-size: 11px; color: #90a4ae; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ocr-label { font-size: 11px; font-weight: 600; color: #546e7a; margin-bottom: 4px; }
+.ocr-val {
+  font-family: 'Courier New', monospace; font-size: 16px; font-weight: 700;
+  letter-spacing: 3px; color: #1a1a2e; margin-bottom: 12px;
+}
+.ocr-val .blank { color: #ef9a9a; }
+
+.input-row { display: flex; gap: 8px; align-items: center; }
+.roll-input {
+  flex: 1; font-family: 'Courier New', monospace; font-size: 15px;
+  font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  border: 2px solid #e0e0e0; border-radius: 8px;
+  padding: 8px 10px; outline: none; transition: border-color 0.2s; color: #0f3460;
+}
+.roll-input:focus { border-color: #0f3460; }
+
+.btn-save {
+  background: #0f3460; color: white; border: none;
+  padding: 9px 14px; border-radius: 8px; font-size: 13px;
+  font-weight: 600; cursor: pointer; white-space: nowrap; transition: background 0.2s;
+}
+.btn-save:hover { background: #1565c0; }
+.btn-save.saving { background: #78909c; pointer-events: none; }
+
+.save-status { font-size: 11px; margin-top: 6px; height: 14px; }
+.save-status.ok  { color: #2e7d32; }
+.save-status.err { color: #c62828; }
+
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: #1a1a2e; color: white; padding: 12px 20px;
+  border-radius: 10px; font-size: 14px; font-weight: 600;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 999;
+}
+.toast.show { opacity: 1; }

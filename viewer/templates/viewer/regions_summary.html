@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Regions — {{ sheet.original_filename }}</title>
+<link rel="stylesheet" href="{% static 'viewer/css/regions_summary.css' %}">
+</head>
+<body>
+<header>
+  <a href="/">← Home</a>
+  <h1>Regions for: {{ sheet.original_filename }}</h1>
+  <a href="/viewer/{{ sheet.id }}/" style="background:#1565c0;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;">Open Viewer</a>
+</header>
+<div class="container">
+
+  <div class="usage-box">
+    <pre>{% for r in regions %}# {{ r.label }} ({{ r.get_region_display_name }}, Page {{ r.page_number }})
+x, y, w, h = {{ r.x }}, {{ r.y }}, {{ r.w }}, {{ r.h }}
+{% endfor %}</pre>
+  </div>
+
+  <div class="card">
+    <h2>All Defined Regions ({{ regions.count }})</h2>
+    {% if regions %}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Label</th><th>Type</th><th>Page</th><th>x</th><th>y</th><th>w</th><th>h</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in regions %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td><strong>{{ r.label }}</strong></td>
+          <td>
+            {% if r.region_type == 'roll_no' %}<span class="badge badge-roll">Roll No</span>
+            {% elif r.region_type == 'name' %}<span class="badge badge-name">Name</span>
+            {% elif 'answer' in r.region_type %}<span class="badge badge-answer">{{ r.get_region_display_name }}</span>
+            {% else %}<span class="badge badge-custom">{{ r.get_region_display_name }}</span>{% endif %}
+          </td>
+          <td>{{ r.page_number }}</td>
+          <td><span class="code">{{ r.x }}</span></td>
+          <td><span class="code">{{ r.y }}</span></td>
+          <td><span class="code">{{ r.w }}</span></td>
+          <td><span class="code">{{ r.h }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:#90a4ae; text-align:center; padding:30px;">No regions defined yet. Open the viewer to start annotating.</p>
+    {% endif %}
+  </div>
+
+  <a href="/viewer/{{ sheet.id }}/" class="btn-back">← Back to Viewer</a>
+</div>
+</body>
+</html>
